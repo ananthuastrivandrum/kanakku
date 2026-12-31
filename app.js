@@ -1997,7 +1997,13 @@
       state = await ExpenseDB.loadState();
       applyTheme();
       if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
+        let refreshing = false;
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+          if (!refreshing) { refreshing = true; location.reload(); }
+        });
+        navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
+          reg.update().catch(() => {});
+        }).catch(() => {});
       }
       if (navigator.storage?.persisted) {
         storagePersistence = (await navigator.storage.persisted()) ? 'granted' : 'unknown';

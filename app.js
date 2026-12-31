@@ -427,7 +427,7 @@
       <div class="section-head"><h2>Quick record</h2></div>
       <div class="quick-actions">
         <button class="quick-action" data-page="add" data-add-type="expense">
-          <span class="quick-action-icon">${SVG.minus}</span>
+          <span class="quick-action-icon">${SVG.plus}</span>
           <span>Expense</span>
         </button>
         <button class="quick-action" data-page="add" data-add-type="income">
@@ -582,7 +582,7 @@
   function renderWizardStep(step, draft) {
     if (step.id === 'type') {
       return `<div class="wizard-options">
-        ${wizardOption('expense', 'Expense', 'Money you spent', SVG.minus, draft.type === 'expense')}
+        ${wizardOption('expense', 'Expense', 'Money you spent', SVG.plus, draft.type === 'expense')}
         ${wizardOption('income', 'Income', 'Salary or money received', SVG.income, draft.type === 'income')}
         ${wizardOption('transfer', 'Card repayment', 'Pay a credit card bill', SVG.transfer, draft.type === 'transfer')}
       </div>`;

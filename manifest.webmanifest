@@ -1,0 +1,15 @@
+{
+  "name": "Kanakku",
+  "short_name": "Kanakku",
+  "description": "A private, offline-first personal expense tracker for iPhone.",
+  "start_url": "./index.html#home",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0D3B36",
+  "theme_color": "#0D3B36",
+  "icons": [
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

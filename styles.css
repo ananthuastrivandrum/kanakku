@@ -673,7 +673,7 @@ h3 { margin: 0; font-size: 13px; font-weight: 700; }
   min-height: calc(68px + var(--safe-bottom));
   padding: 6px 4px calc(8px + var(--safe-bottom));
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  grid-template-columns: repeat(7, 1fr);
   align-items: center;
   background: color-mix(in srgb, var(--surface) 82%, transparent);
   border-top: 1px solid var(--glass-border);
@@ -689,7 +689,7 @@ h3 { margin: 0; font-size: 13px; font-weight: 700; }
   justify-content: center;
   gap: 3px;
   min-height: 48px;
-  font-size: 10px;
+  font-size: 9px;
   font-weight: 650;
 }
 .nav-icon { display: flex; align-items: center; justify-content: center; }

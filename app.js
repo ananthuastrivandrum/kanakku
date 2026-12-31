@@ -24,7 +24,7 @@
   let storagePersistence = 'unknown';
   let lastSavedLabel = 'On device';
   let activeModal = null;
-  const openSettingsCards = new Set(['cards', 'categories']);
+  const openSettingsCards = new Set();
 
   const CHART_COLORS = [
     '#0d9488', '#059669', '#2563eb', '#7c3aed', '#db2777',
@@ -1270,6 +1270,137 @@
     `);
   }
 
+  function showLogoPopup() {
+    let taps = 0;
+    let lastTap = 0;
+    openModal(`
+      <div class="modal-head"><h2>Kanakku</h2><button type="button" class="modal-close" data-modal-close>×</button></div>
+      <div class="logo-popup-box">
+        <img src="assets/icon-512.png" alt="Kanakku Logo" class="logo-popup-img" id="logo-popup-img">
+        <strong style="font-size:17px">Kanakku</strong>
+        <p class="muted small">Triple-tap the icon</p>
+      </div>
+    `, (sheet) => {
+      const img = sheet.querySelector('#logo-popup-img');
+      if (!img) return;
+      img.addEventListener('click', () => {
+        const now = Date.now();
+        taps = (now - lastTap < 650) ? taps + 1 : 1;
+        lastTap = now;
+        if (taps >= 3) {
+          taps = 0;
+          closeModal();
+          launchAntigravityEasterEgg();
+        }
+      });
+    });
+  }
+
+  function launchAntigravityEasterEgg() {
+    if (document.getElementById('ag-overlay')) return;
+    const overlay = document.createElement('div');
+    overlay.id = 'ag-overlay';
+    overlay.className = 'ag-overlay';
+    overlay.innerHTML = `
+      <canvas id="ag-canvas" class="ag-canvas"></canvas>
+      <div class="ag-center">
+        <small>Crafted by</small>
+        <h2>Ananthu AS</h2>
+        <p>Triple-tap anywhere to return</p>
+      </div>
+    `;
+    document.body.appendChild(overlay);
+
+    const canvas = overlay.querySelector('#ag-canvas');
+    const ctx = canvas.getContext('2d');
+    let rafId = 0;
+    let w = (canvas.width = window.innerWidth);
+    let h = (canvas.height = window.innerHeight);
+    const pointer = { x: -9999, y: -9999 };
+
+    const colors = ['#34d399', '#2dd4bf', '#38bdf8', '#a7f3d0', '#10b981'];
+    const particles = Array.from({ length: 85 }, () => ({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      vx: (Math.random() - 0.5) * 0.9,
+      vy: -0.35 - Math.random() * 0.9,
+      r: 1.8 + Math.random() * 3.4,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      alpha: 0.45 + Math.random() * 0.55
+    }));
+
+    function onResize() {
+      w = canvas.width = window.innerWidth;
+      h = canvas.height = window.innerHeight;
+    }
+    function setPointer(e) {
+      const pt = e.touches ? e.touches[0] : e;
+      if (pt) { pointer.x = pt.clientX; pointer.y = pt.clientY; }
+    }
+    window.addEventListener('resize', onResize);
+    overlay.addEventListener('mousemove', setPointer);
+    overlay.addEventListener('touchmove', setPointer, { passive: true });
+
+    function tick() {
+      ctx.clearRect(0, 0, w, h);
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        const dx = p.x - pointer.x;
+        const dy = p.y - pointer.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 110 && dist > 0) {
+          const force = (110 - dist) / 110;
+          p.vx += (dx / dist) * force * 0.6;
+          p.vy += (dy / dist) * force * 0.6;
+        }
+        p.vx *= 0.985;
+        p.vy = p.vy * 0.985 - 0.015;
+        if (p.vy < -2.2) p.vy = -2.2;
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.y < -12) { p.y = h + 12; p.x = Math.random() * w; }
+        if (p.x < -12) p.x = w + 12;
+        if (p.x > w + 12) p.x = -12;
+
+        ctx.globalAlpha = p.alpha;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+
+        for (let j = i + 1; j < particles.length; j++) {
+          const q = particles[j];
+          const d = Math.hypot(p.x - q.x, p.y - q.y);
+          if (d < 95) {
+            ctx.globalAlpha = (1 - d / 95) * 0.22;
+            ctx.strokeStyle = '#2dd4bf';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(q.x, q.y);
+            ctx.stroke();
+          }
+        }
+      }
+      ctx.globalAlpha = 1;
+      rafId = requestAnimationFrame(tick);
+    }
+    tick();
+
+    let exitTaps = 0;
+    let lastExitTap = 0;
+    overlay.addEventListener('click', () => {
+      const now = Date.now();
+      exitTaps = (now - lastExitTap < 650) ? exitTaps + 1 : 1;
+      lastExitTap = now;
+      if (exitTaps >= 3) {
+        cancelAnimationFrame(rafId);
+        window.removeEventListener('resize', onResize);
+        overlay.remove();
+      }
+    });
+  }
+
   function showInstallModal() {
     openModal(`
       <div class="modal-head"><h2>Install Kanakku on iPhone</h2><button type="button" class="modal-close" data-modal-close>×</button></div>
@@ -1803,6 +1934,12 @@
         window.__addDraft = draft;
         wizardStepIndex += 1; render(); return;
       }
+    }
+
+    if (event.target.closest('#brand-logo-btn')) {
+      event.preventDefault();
+      showLogoPopup();
+      return;
     }
 
     const nav = event.target.closest('[data-page]');
